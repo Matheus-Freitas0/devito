@@ -1,5 +1,5 @@
 //! Modo jogo, tradutor da selecao e inicio com o Windows.
-use crate::{dados, janelas, menu};
+use crate::{area, dados, janelas, menu};
 use serde_json::{json, Value};
 use std::{os::windows::process::CommandExt, process::Command, thread, time::Duration};
 use tauri::AppHandle;
@@ -60,17 +60,17 @@ fn inicio_aponta_para_este_programa() {
     assert!(aponta_para_outro(r#""C:\teste\devito.exe""#, eu));
 }
 
-/// Copia o texto selecionado, devolve a area de transferencia ao que era e mostra no tradutor.
+/// Copia o texto selecionado, devolve a area de transferencia ao que era (texto, imagem ou arquivos) e mostra no tradutor.
 pub fn traduzir_selecao(app: AppHandle) {
     thread::spawn(move || {
         menu::esperar_alt();
+        let antes = match area::guardar() { Ok(a) => a, Err(e) => { let _ = janelas::notificar(app, "Tradutor".into(), e); return; } };
         let mut c = arboard::Clipboard::new().ok();
-        let antes = c.as_mut().and_then(|c| c.get_text().ok());
-        if let Some(c) = c.as_mut() { if antes.is_some() { let _ = c.clear(); } }
+        if let Some(c) = c.as_mut() { if !antes.is_empty() { let _ = c.clear(); } }
         menu::combinar(&[VK_CONTROL, VIRTUAL_KEY('C' as u16)]);
         thread::sleep(Duration::from_millis(220));
         let t = c.as_mut().and_then(|c| c.get_text().ok()).unwrap_or_default();
-        if let (Some(c), Some(a)) = (c.as_mut(), antes) { let _ = c.set_text(a); }
+        if !antes.is_empty() { if let Err(e) = area::devolver(&antes) { eprintln!("área de transferência: {e}"); } }
         janelas::abrir(&app, "traduzir", &t);
     });
 }

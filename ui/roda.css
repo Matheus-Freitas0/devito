@@ -1,7 +1,99 @@
-.roda{position:relative;width:392px;height:392px;user-select:none}.fatias{position:absolute;inset:0;overflow:visible;filter:drop-shadow(0 8px 14px rgba(0,0,0,.38))}
-.fatia{fill:var(--cx);stroke:var(--ln);stroke-width:1;transition:fill .09s,transform .12s cubic-bezier(.2,.9,.3,1.2)}.fatia.on{fill:var(--ac);stroke:var(--ac);transform:translate(var(--dx),var(--dy))}
-.ri{position:absolute;width:88px;margin:-32px 0 0 -44px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;font-size:11.5px;line-height:1.15;color:var(--tx);transition:color .09s,transform .12s cubic-bezier(.2,.9,.3,1.2)}
-.ri span:last-child{max-height:27px;overflow:hidden;overflow-wrap:anywhere}.ri.on{color:var(--sobre);font-weight:600;transform:translate(var(--dx),var(--dy))}
-.ic-r{width:24px;height:24px;flex:none;object-fit:contain}svg.ic-r{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.ic-r.rosto{border-radius:50%;object-fit:cover;width:28px;height:28px}
-.ic-r.letra{display:grid;place-items:center;border-radius:8px;background:var(--ln);font-weight:700;font-size:13px;color:var(--tx)}
-.miolo{position:absolute;left:50%;top:50%;width:128px;height:128px;margin:-64px 0 0 -64px;border-radius:50%;background:var(--fundo);border:1px solid var(--ln);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px;gap:2px}
+.roda {
+  position: relative;
+  width: 392px;
+  height: 392px;
+  user-select: none;
+}
+.fatias {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.38));
+}
+.fatia {
+  fill: var(--cx);
+  stroke: var(--ln);
+  stroke-width: 1;
+  transition:
+    fill 0.09s,
+    transform 0.12s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.fatia.on {
+  fill: var(--ac);
+  stroke: var(--ac);
+  transform: translate(var(--dx), var(--dy));
+}
+.ri {
+  position: absolute;
+  width: 88px;
+  margin: -32px 0 0 -44px;
+  height: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  text-align: center;
+  font-size: 11.5px;
+  line-height: 1.15;
+  color: var(--tx);
+  transition:
+    color 0.09s,
+    transform 0.12s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.ri span:last-child {
+  max-height: 27px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.ri.on {
+  color: var(--sobre);
+  font-weight: 600;
+  transform: translate(var(--dx), var(--dy));
+}
+.ic-r {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  object-fit: contain;
+}
+svg.ic-r {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ic-r.rosto {
+  border-radius: 50%;
+  object-fit: cover;
+  width: 28px;
+  height: 28px;
+}
+.ic-r.letra {
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--ln);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--tx);
+}
+.miolo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 128px;
+  height: 128px;
+  margin: -64px 0 0 -64px;
+  border-radius: 50%;
+  background: var(--fundo);
+  border: 1px solid var(--ln);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 14px;
+  gap: 2px;
+}

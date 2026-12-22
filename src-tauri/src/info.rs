@@ -69,7 +69,8 @@ pub async fn noticias(r: R<'_>, tema: String) -> Result<Vec<Value>, String> {
 
 #[tauri::command]
 pub async fn traduzir(r: R<'_>, texto: String, de: String, para: String) -> Result<String, String> {
-    if texto.len() > 500 { return Err("Use um trecho menor, de até 500 caracteres.".into()); }
+    // O servico conta caracteres, nao bytes: um texto com acentos ocupa mais bytes e ainda assim cabe.
+    if texto.chars().count() > 500 { return Err("Use um trecho menor, de até 500 caracteres.".into()); }
     let v = r.json("https://api.mymemory.translated.net/get", &[("q", &texto), ("langpair", &format!("{de}|{para}"))]).await?;
     if v["responseStatus"].as_u64() != Some(200) { return Err("O tradutor não respondeu. O limite do dia pode ter acabado.".into()); }
     v["responseData"]["translatedText"].as_str().map(Into::into).ok_or_else(|| "Tradução vazia.".into())
@@ -83,10 +84,21 @@ pub async fn significado(r: R<'_>, palavra: String) -> Result<String, String> {
     Ok(t.lines().filter(|l| !l.trim().is_empty()).take(18).collect::<Vec<_>>().join("\n"))
 }
 
+/// So enderecos da web. O http tambem vale: ha sites que nao tem https, e trocar um pelo outro os deixava sem abrir.
+fn link_da_web(url: &str) -> Result<reqwest::Url, String> {
+    let u = reqwest::Url::parse(url).map_err(|_| "link inválido")?;
+    if matches!(u.scheme(), "https" | "http") { Ok(u) } else { Err("só abro links da web".into()) }
+}
 /// Abre so links da web no navegador padrao.
 #[tauri::command]
 pub fn link_abrir(url: String) -> Result<(), String> {
-    let u = reqwest::Url::parse(&url).map_err(|_| "link inválido")?;
-    if u.scheme() != "https" { return Err("só abro links https".into()); }
+    let u = link_da_web(&url)?;
     std::process::Command::new("rundll32").args(["url.dll,FileProtocolHandler", u.as_str()]).spawn().map(|_| ()).map_err(|e| e.to_string())
+}
+
+#[cfg(test)]
+#[test]
+fn so_abre_links_da_web() {
+    for bom in ["https://a.com/x?y=1", "http://a.com/"] { assert_eq!(link_da_web(bom).unwrap().as_str(), bom); }
+    for ruim in ["", "a.com", "file:///C:/Windows/System32/calc.exe", "javascript:alert(1)", "ms-settings:display", "http://"] { assert!(link_da_web(ruim).is_err(), "{ruim}"); }
 }

@@ -94,7 +94,7 @@ fn data() -> String {
     let t = unsafe { GetLocalTime() };
     format!("{}., {} de {}.", ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"][t.wDayOfWeek as usize % 7], t.wDay, ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"][(t.wMonth as usize + 11) % 12])
 }
-/// O mesmo texto de abas.js.
+/// O mesmo texto de aba-hoje.js.
 fn tempo(c: i64) -> &'static str {
     match c { 0 => "Céu limpo", ..=3 => "Nuvens", ..=48 => "Neblina", ..=57 => "Garoa", ..=67 => "Chuva", ..=77 => "Neve", ..=82 => "Pancadas de chuva", ..=86 => "Neve", _ => "Tempestade" }
 }

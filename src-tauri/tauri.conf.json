@@ -9,5 +9,8 @@
     "windows": [],
     "security": { "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' data:; connect-src ipc: http://ipc.localhost" }
   },
+  "plugins": {
+    "updater": { "pubkey": "", "requireSignedVersion": true, "endpoints": ["https://github.com/Matheus-Freitas0/devito/releases/latest/download/latest.json"], "windows": { "installMode": "passive" } }
+  },
   "bundle": { "active": true, "targets": ["nsis"], "icon": ["icons/icon.ico"], "publisher": "DevShop", "copyright": "Copyright (c) 2026 DevShop. Todos os direitos reservados.", "licenseFile": "../LICENSE", "resources": { "../LICENSE": "LICENSE.txt", "../TERCEIROS.md": "TERCEIROS.md" }, "windows": { "nsis": { "languages": ["PortugueseBR"], "installMode": "currentUser" } } }
 }

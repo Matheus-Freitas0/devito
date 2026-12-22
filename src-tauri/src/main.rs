@@ -1,5 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod ajustes;
+mod area;
+mod atualiza;
 mod correio;
 mod envio;
 mod dados;
@@ -36,6 +38,7 @@ fn main() {
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_autostart::Builder::new().build())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(pc::Monitor::novo())
         .manage(info::Rede::nova())
         .invoke_handler(tauri::generate_handler![
@@ -47,6 +50,7 @@ fn main() {
             info::cidade_buscar, info::clima, info::cotacoes, info::noticias, info::traduzir, info::significado, info::link_abrir,
             rotina::desligar, social::social_mostrar, social::social_esconder, social::social_em_foco, social::social_marcadas,
             correio::email, correio::email_descobrir, correio::email_entrar, correio::email_sair, correio::email_abrir, correio::email_lido, correio::email_imagem, correio::email_anexos, correio::email_anexo_mostrar, envio::email_enviar, envio::email_anexar, envio::email_soltar, menu::menu_acoes, menu::menu_icones, menu::menu_escolher,
+            atualiza::versao, atualiza::atualizar,
             extras::jogo_ligado, extras::jogo, extras::inicio_ligado, extras::inicio,
         ])
         .setup(|app| {
@@ -56,6 +60,7 @@ fn main() {
             pc::Monitor::vigiar(h.clone());
             extras::migrar_inicio(h);
             rotina::vigiar(h.clone());
+            atualiza::vigiar(h.clone());
             let g = h.global_shortcut();
             // Um atalho ocupado por outro programa nao pode impedir o app de abrir.
             for (nome, r) in [

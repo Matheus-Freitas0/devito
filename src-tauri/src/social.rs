@@ -34,7 +34,7 @@ fn criar(app: &AppHandle, id: &'static str, url: &str) -> Result<WebviewWindow, 
         .background_color(Color(17, 18, 22, 255)).parent(&painel).map_err(|e| e.to_string())?
         .on_new_window(|url, _| {
             if url.host_str().is_some_and(fica_no_app) { return NewWindowResponse::Allow; }
-            if url.scheme() == "https" { let _ = crate::info::link_abrir(url.into()); }
+            let _ = crate::info::link_abrir(url.into());
             NewWindowResponse::Deny
         });
     if id == "whatsapp" { b = b.initialization_script(include_str!("whatsapp.js")); }

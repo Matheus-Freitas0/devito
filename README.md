@@ -19,6 +19,9 @@ Funciona no Windows 11, e a instalação não pede administrador.
 O Windows pode mostrar um aviso azul, porque o programa ainda não tem assinatura digital.
 Clique em **Mais informações** e depois em **Executar assim mesmo**.
 
+Depois de instalado, o Devito avisa quando sai uma versão nova. Para atualizar, vá na aba **Mais**.
+A versão 0.1.0 ainda não tem isso: quem a usa precisa baixar a próxima uma vez por aqui.
+
 ## O que ele faz
 
 - **Ilha:** passe o mouse para ver os atalhos, clique para abrir o painel.
@@ -54,6 +57,7 @@ Clique em **Mais informações** e depois em **Executar assim mesmo**.
 Ficam no seu computador, em `%APPDATA%`. A senha do e-mail vai para o Gerenciador de
 Credenciais do Windows. O Devito não tem servidor próprio. Clima, cotações, notícias e
 tradução consultam serviços públicos: Open-Meteo, AwesomeAPI, Google Notícias, MyMemory e Wikcionário.
+Para saber se há versão nova, o Devito consulta o GitHub duas vezes por dia.
 
 ## Para o titular: gerar o programa
 
@@ -64,6 +68,24 @@ Precisa de Windows 11, [Rust](https://rustup.rs) e [Node.js](https://nodejs.org)
 ```
 
 O instalador sai em `src-tauri\target\release\bundle\nsis`.
+
+### Chave de assinatura
+
+Os Devitos instalados só aceitam uma versão nova assinada com a sua chave. Crie a chave uma vez só, com uma senha:
+
+```powershell
+npx '@tauri-apps/cli@2' signer generate -w "$env:USERPROFILE\.tauri\devito.key"
+```
+
+Guarde uma cópia do arquivo e da senha fora do computador, e nunca os publique. Sem eles, quem já tem o Devito
+não recebe mais versões novas e precisa instalar de novo à mão.
+
+### Publicar uma versão
+
+1. Aumente a versão em `src-tauri\tauri.conf.json` e em `src-tauri\Cargo.toml`.
+2. Rode `.\construir.ps1`, que pede a senha da chave.
+3. No GitHub, crie uma versão com a tag `v` mais o número (como `v0.2.0`) e anexe os dois arquivos da pasta
+   `pronto`: `Devito-instalador.exe` e `latest.json`.
 
 ## Licença
 

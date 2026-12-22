@@ -140,6 +140,7 @@ pub fn ilha_modo(app: AppHandle, modo: String) {
 /// A pagina ja cobre a caixa da ilha, que pode sair de baixo.
 #[tauri::command]
 pub fn painel_cobriu() { if ABERTO.load(Relaxed) { pedir(Pedido::Coberta); } }
+pub fn gravando_agora() -> bool { GRAVANDO.load(Relaxed) }
 #[tauri::command]
 pub fn gravando(app: AppHandle, sim: bool) {
     GRAVANDO.store(sim, Relaxed);

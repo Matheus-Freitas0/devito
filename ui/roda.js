@@ -1,5 +1,6 @@
 /* A roda do menu do mouse: o mesmo desenho no menu e na tela de personalizar. Icones feitos para o Devito. */
 const RODA = { lado: 392, fora: 184, dentro: 76, meio: 132 };
+// prettier-ignore
 const IC_RODA = {
   "copiar": '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',
   "colar": '<rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3h6v2M12 10v6M9.5 13.5 12 16l2.5-2.5"/>',
@@ -48,27 +49,58 @@ const IC_RODA = {
   "whatsapp": '<path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1c-1 0-2-1-2-2l1-1-1-2z"/>',
   "instagram": '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8"/>',
 };
-const nsvg = (t, a) => { const e = document.createElementNS("http://www.w3.org/2000/svg", t); for (const k in a) k === "style" ? (e.style.cssText = a[k]) : e.setAttribute(k, a[k]); return e; };
+const nsvg = (t, a) => {
+  const e = document.createElementNS("http://www.w3.org/2000/svg", t);
+  for (const k in a) k === "style" ? (e.style.cssText = a[k]) : e.setAttribute(k, a[k]);
+  return e;
+};
 /* Desenho fixo daqui; programas do usuario usam a imagem do proprio Windows, ou a primeira letra. */
 function iconeRoda(id, nome, img) {
-  if (id === "painel") return el("img", { className: "ic-r rosto", src: "img/devito-rosto.png", alt: "", draggable: false });
+  if (id === "painel")
+    return el("img", { className: "ic-r rosto", src: "img/devito-rosto.png", alt: "", draggable: false });
   if (img) return el("img", { className: "ic-r", src: img, alt: "", draggable: false });
   if (!IC_RODA[id]) return el("span", { className: "ic-r letra", textContent: (nome.trim()[0] || "?").toUpperCase() });
-  const s = nsvg("svg", { viewBox: "0 0 24 24", class: "ic-r", "aria-hidden": "true" }); s.innerHTML = IC_RODA[id]; return s;
+  const s = nsvg("svg", { viewBox: "0 0 24 24", class: "ic-r", "aria-hidden": "true" });
+  s.innerHTML = IC_RODA[id];
+  return s;
 }
 const angulo = (k, n) => -Math.PI / 2 + (k * 2 * Math.PI) / n;
-const lugarNaRoda = (k, n) => { const a = angulo(k, n), c = RODA.lado / 2; return { left: c + Math.cos(a) * RODA.meio + "px", top: c + Math.sin(a) * RODA.meio + "px" }; };
+const lugarNaRoda = (k, n) => {
+  const a = angulo(k, n),
+    c = RODA.lado / 2;
+  return { left: c + Math.cos(a) * RODA.meio + "px", top: c + Math.sin(a) * RODA.meio + "px" };
+};
 const naDirecao = (x, y, n) => Math.round((Math.atan2(y, x) + Math.PI / 2 + 2 * Math.PI) / ((2 * Math.PI) / n)) % n;
 /* Quanto a fatia apontada anda para fora. */
 const salto = (a) => `--dx:${(Math.cos(a) * 8).toFixed(1)}px;--dy:${(Math.sin(a) * 8).toFixed(1)}px`;
 function fatia(k, n) {
-  const c = RODA.lado / 2, m = Math.min(Math.PI / n, Math.PI * 0.999), a = angulo(k, n), p = (r, g) => `${(c + Math.cos(g) * r).toFixed(2)} ${(c + Math.sin(g) * r).toFixed(2)}`, g = 2.5, f = n > 1 ? g / RODA.fora : 0, d = n > 1 ? g / RODA.dentro : 0, L = m * 2 > Math.PI ? 1 : 0;
-  return nsvg("path", { class: "fatia", "data-k": k, style: salto(a), d: `M${p(RODA.fora, a - m + f)}A${RODA.fora} ${RODA.fora} 0 ${L} 1 ${p(RODA.fora, a + m - f)}L${p(RODA.dentro, a + m - d)}A${RODA.dentro} ${RODA.dentro} 0 ${L} 0 ${p(RODA.dentro, a - m + d)}Z` });
+  const c = RODA.lado / 2,
+    m = Math.min(Math.PI / n, Math.PI * 0.999),
+    a = angulo(k, n),
+    p = (r, g) => `${(c + Math.cos(g) * r).toFixed(2)} ${(c + Math.sin(g) * r).toFixed(2)}`,
+    g = 2.5,
+    f = n > 1 ? g / RODA.fora : 0,
+    d = n > 1 ? g / RODA.dentro : 0,
+    L = m * 2 > Math.PI ? 1 : 0;
+  return nsvg("path", {
+    class: "fatia",
+    "data-k": k,
+    style: salto(a),
+    d: `M${p(RODA.fora, a - m + f)}A${RODA.fora} ${RODA.fora} 0 ${L} 1 ${p(RODA.fora, a + m - f)}L${p(RODA.dentro, a + m - d)}A${RODA.dentro} ${RODA.dentro} 0 ${L} 0 ${p(RODA.dentro, a - m + d)}Z`,
+  });
 }
 /* itens: [{id, nome}]. icones: imagens por id. meio: o que vai no centro. */
 function desenhaRoda(itens, icones, meio) {
-  const s = nsvg("svg", { viewBox: `0 0 ${RODA.lado} ${RODA.lado}`, class: "fatias", "aria-hidden": "true" }); s.append(...itens.map((_, k) => fatia(k, itens.length)));
-  const pecas = itens.map((it, k) => el("div", { className: "ri", "data-id": it.id, style: lugarNaRoda(k, itens.length) }, iconeRoda(it.id, it.nome, icones[it.id]), el("span", { textContent: it.nome })));
+  const s = nsvg("svg", { viewBox: `0 0 ${RODA.lado} ${RODA.lado}`, class: "fatias", "aria-hidden": "true" });
+  s.append(...itens.map((_, k) => fatia(k, itens.length)));
+  const pecas = itens.map((it, k) =>
+    el(
+      "div",
+      { className: "ri", "data-id": it.id, style: lugarNaRoda(k, itens.length) },
+      iconeRoda(it.id, it.nome, icones[it.id]),
+      el("span", { textContent: it.nome }),
+    ),
+  );
   pecas.forEach((p, k) => (p.style.cssText += ";" + salto(angulo(k, itens.length))));
   return el("div", { className: "roda" }, s, ...pecas, el("div", { className: "miolo" }, ...meio));
 }
