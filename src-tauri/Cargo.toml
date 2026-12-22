@@ -1,6 +1,6 @@
 [package]
 name = "devito"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 authors = ["DevShop"]
 description = "Uma ilha no topo da tela do Windows com o que você usa o dia todo."
