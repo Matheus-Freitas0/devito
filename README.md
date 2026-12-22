@@ -7,6 +7,10 @@ Feito em Rust para ser leve: recolhido, usa cerca de 20 MB de memória.
 > **Código visível, não aberto.** Você pode ler o código e usar o programa de graça para
 > fins pessoais. Copiar, alterar ou redistribuir exige autorização. Veja a [licença](LICENSE).
 
+![Ilha do Devito aberta no topo da tela, com atalhos, clima e uso do PC](docs/ilha.png)
+
+![Painel do Devito na aba Visão geral](docs/visao-geral.png)
+
 ## Baixar
 
 Baixe o **Devito-instalador.exe** na [página de versões](https://github.com/Matheus-Freitas0/devito/releases/latest) e abra.
@@ -23,6 +27,18 @@ Clique em **Mais informações** e depois em **Executar assim mesmo**.
 - **E-mail:** ler, responder e enviar, com anexos.
 - **PC:** uso de processador e memória, limpeza e ajustes do Windows, sempre guardando o valor anterior.
 - **Rotina, clima, cotações, notícias, tradutor, mapa mental, temas e modo jogo.**
+
+## Por dentro
+
+<p align="center"><img src="docs/alt-q.png" width="300" alt="Menu do Alt+Q em volta do mouse, com oito opções"><br>O menu do Alt+Q, que abre em volta do mouse.</p>
+
+| Menu do mouse, do seu jeito | Tradutor |
+| --- | --- |
+| ![Tela para escolher as opções do menu do mouse](docs/menu-do-mouse.png) | ![Tradutor com um texto em inglês traduzido](docs/tradutor.png) |
+| **Ajustes do Windows** | **Temas e atalhos da ilha** |
+| ![Lista de ajustes do Windows](docs/ajustes.png) | ![Tela de temas, com a ordem dos atalhos](docs/temas.png) |
+
+## Atalhos
 
 | Atalho | O que faz |
 | --- | --- |
