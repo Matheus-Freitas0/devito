@@ -1,0 +1,21 @@
+:root{color-scheme:dark;--ac:#5b8def;--fundo:#0e0f12;--cx:#16171b;--cx2:#1f2126;--ln:#2a2c33;--tx:#f2f3f5;--fr:#9a9da7;--sobre:#fff;--al:#ff7a6b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:14px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;color:var(--tx);user-select:none;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--ln);background:var(--cx2);border-radius:999px;padding:6px 16px;transition:border-color .15s,background .15s}
+button:hover{border-color:var(--ac)}
+button:disabled{opacity:.5;cursor:default}
+button.pri{background:var(--ac);border-color:var(--ac);color:var(--sobre);font-weight:600}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+input,select,textarea{background:var(--fundo);border:1px solid var(--ln);border-radius:10px;padding:7px 11px}
+input[type=color]{padding:2px;width:44px;height:34px}
+svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Seletor do Devito: o do Windows abria uma lista cinza e quadrada. Sem suporte, vale o estilo de cima. */
+@supports (appearance:base-select){select,::picker(select){appearance:base-select}
+select{display:inline-flex;align-items:center;justify-content:space-between;gap:12px;min-width:150px;padding:8px 14px;border-radius:12px;background:var(--cx);cursor:pointer;transition:border-color .15s,background .15s}select:hover,select:open{border-color:var(--ac);background:var(--cx2)}
+select::picker-icon{content:"";width:7px;height:7px;margin:-4px 2px 0 0;border:solid var(--fr);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .16s}select:open::picker-icon{transform:translateY(4px) rotate(225deg)}
+::picker(select){margin:6px 0;padding:6px;min-width:anchor-size(width);border:1px solid var(--ln);border-radius:14px;background:var(--cx);color:var(--tx);box-shadow:0 14px 34px rgba(0,0,0,.55);opacity:0;transform:translateY(-6px);transition:opacity .14s,transform .14s,overlay .14s allow-discrete,display .14s allow-discrete}
+::picker(select):popover-open{opacity:1;transform:none}@starting-style{::picker(select):popover-open{opacity:0;transform:translateY(-6px)}}@media (prefers-reduced-motion:reduce){::picker(select){transition:none}}
+option{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;min-height:0;cursor:pointer}option+option{margin-top:2px}option:hover,option:focus-visible{background:var(--cx2);outline:0}option:checked{background:var(--ac);color:var(--sobre);font-weight:600}option::checkmark{order:1;margin-left:auto}}

@@ -1,0 +1,6 @@
+{
+  "identifier": "local",
+  "description": "Somente as telas do proprio Devito. Paginas externas (WhatsApp) nao recebem acesso.",
+  "windows": ["painel"],
+  "permissions": ["core:default", "core:window:allow-start-dragging"]
+}

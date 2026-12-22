@@ -1,0 +1,58 @@
+LICENÇA DE USO DO DEVITO
+Todos os direitos reservados.
+
+Copyright (c) 2026 DevShop
+
+"Devito" é o programa, o código-fonte, a interface, os textos, os ícones, a marca
+e o mascote que estão neste repositório ou nos instaladores publicados pelo titular.
+
+O código está visível para consulta. Isto NÃO é um programa de código aberto:
+o que não estiver permitido aqui, por escrito, está proibido.
+
+1. O QUE VOCÊ PODE FAZER
+   a) Baixar, instalar e usar de graça, para fins pessoais, as versões do Devito
+      publicadas pelo titular.
+   b) Ler o código-fonte neste repositório, para conhecer e conferir como o
+      programa funciona.
+
+2. O QUE VOCÊ NÃO PODE FAZER SEM AUTORIZAÇÃO POR ESCRITO DO TITULAR
+   a) Copiar o código, no todo ou em parte, para outro programa ou repositório.
+   b) Modificar, traduzir ou adaptar o Devito, ou criar outro programa a partir dele.
+   c) Redistribuir, publicar, vender, alugar, sublicenciar ou hospedar o Devito,
+      alterado ou não, com este ou com outro nome.
+   d) Usar o Devito em atividade comercial ou dentro de um produto ou serviço.
+   e) Usar o nome, o ícone, o mascote ou as imagens do Devito.
+   f) Remover ou esconder os avisos de autoria e esta licença.
+
+3. GITHUB
+   Os Termos de Serviço do GitHub permitem que outros usuários vejam e façam "fork"
+   de repositórios públicos dentro do próprio GitHub. Essa permissão vem do GitHub e
+   vai só até ali: um "fork" não dá direito de usar, alterar ou distribuir o código
+   além do que está no item 1.
+
+4. CONTRIBUIÇÕES
+   Ao enviar uma sugestão de código, você declara que é o autor dela e autoriza o
+   titular, de graça, sem prazo e em qualquer lugar, a usar, alterar e distribuir a
+   contribuição como parte do Devito. O titular pode recusar qualquer contribuição.
+
+5. COMPONENTES DE TERCEIROS
+   O Devito usa bibliotecas de outros autores. Cada uma segue a própria licença, que
+   vale para ela no lugar desta. A lista e os textos estão em TERCEIROS.md.
+   WhatsApp, Instagram, Windows, Gmail e os outros nomes citados pertencem aos seus
+   donos. O Devito não tem ligação com eles.
+
+6. SEM GARANTIA
+   O Devito é fornecido "como está", sem garantia de nenhum tipo. Na medida permitida
+   pela lei, o titular não responde por danos causados pelo uso ou pela
+   impossibilidade de uso do programa, inclusive perda de dados.
+
+7. FIM DA LICENÇA
+   Quem descumprir esta licença perde na hora as permissões do item 1 e deve apagar
+   todas as cópias que tiver, sem prejuízo das medidas legais cabíveis.
+
+8. LEI
+   Esta licença é regida pelas leis do Brasil, em especial a Lei 9.609/1998 (Lei do
+   Software) e a Lei 9.610/1998 (Lei de Direitos Autorais). Nada aqui tira direitos
+   que a lei não permite afastar.
+
+Para pedir autorização, abra uma "issue" neste repositório.

@@ -1,0 +1,19 @@
+# Resultado de compilacao
+target/
+node_modules/
+src-tauri/gen/schemas/
+*.log
+
+# Programas prontos vao em "Releases", nao no codigo
+pronto/
+*.exe
+
+# So desta maquina
+abrir-fora.ps1
+.claude/
+
+# Nunca publicar
+.env*
+*.pfx
+*.pem
+*.key
