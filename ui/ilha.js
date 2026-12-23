@@ -25,6 +25,13 @@ const limpaPalco = () => {
     palco.replaceChildren();
   }
 };
+/* O esqueleto desenhado na ilha fica no lugar até a aba ter o que mostrar, com as imagens prontas, e nunca mais que isto. */
+const temConteudo = async () => {
+  const fim = Date.now() + 900;
+  while (!palco.firstElementChild?.childElementCount && Date.now() < fim) await quadro();
+  const imagens = [...palco.querySelectorAll("img")].map((i) => i.decode().catch(() => {}));
+  await Promise.race([Promise.all(imagens), new Promise((r) => setTimeout(r, Math.max(0, fim - Date.now())))]);
+};
 let painelPronto = false,
   aoPainel = null,
   aoFechar = null; // aoPainel: a abertura terminou; aoFechar: vai recolher
@@ -43,13 +50,14 @@ async function irModo(m) {
     fechou = Date.now();
     guardaLugar();
     ilha.dataset.modo = m;
-    invoke("ilha_modo", { modo: m });
+    invoke("ilha_modo", { modo: m, aba: atual });
     // Recolhido, a aba aberta sai da memória e para de trabalhar; volta ao abrir o painel.
     return setTimeout(limpaPalco, 200);
   }
   tick();
-  invoke("ilha_modo", { modo: m });
+  invoke("ilha_modo", { modo: m, aba: atual });
   preparaPalco();
+  await temConteudo();
   await quadro();
   await quadro();
   if (v !== vezModo) return;
@@ -162,6 +170,8 @@ const ATALHOS = {
   desligar: ["Desligar", "desligar"],
   geral: ["Visão geral", "geral"],
   correio: ["E-mail", "correio"],
+  copias: ["Copiados", "copias"],
+  conta: ["Conta", "conta"],
 };
 const DICAS = [
   "Segure Alt+Q, aponte e solte. Com um toque só, o menu fica aberto.",
@@ -172,6 +182,8 @@ const DICAS = [
   "Alt+Shift+H oculta a ilha e traz ela de volta.",
   "Ctrl+Shift+Espaço abre e fecha o painel.",
   "Gravou a tela? O vídeo fica em Vídeos\\Devito.",
+  "Alt+Shift+V mostra os últimos textos que você copiou.",
+  "Alt+Shift+C abre a conta rápida. Tente “100 usd em reais”.",
 ];
 
 /* Trilho do painel: mascote, bloquear, desligar e aparencia. */
@@ -303,8 +315,8 @@ async function gravar() {
     grav = null;
     recUI(false);
     if (erro) return aviso("A gravação parou com erro: " + erro);
-    const c = await tenta(() => invoke("gravacao_fim", { nome, abrir: true }));
-    if (c) aviso("Gravação salva em " + c);
+    // Quem conta que ficou pronto é a ilha.
+    await tenta(() => invoke("gravacao_fim", { nome, abrir: true }));
   };
   s.getVideoTracks()[0].addEventListener("ended", () => r.state !== "inactive" && r.stop());
   r.start(1000);

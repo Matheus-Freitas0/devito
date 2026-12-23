@@ -8,6 +8,14 @@ use windows::Win32::{Foundation::*, Graphics::{Dwm::{DwmSetWindowAttribute, DWMW
 
 /// A pessoa ocultou a ilha. Ela so volta quando a pessoa pedir.
 pub static ESCONDIDA: AtomicBool = AtomicBool::new(false);
+/// A aba que vai aparecer e a Visao geral: o esqueleto da ilha imita os blocos dela.
+pub static NA_GERAL: AtomicBool = AtomicBool::new(true);
+/// O que esta no disco, para a primeira abertura depois de ligar o PC. So grava quando muda.
+static GERAL_NO_DISCO: AtomicBool = AtomicBool::new(true);
+pub fn lembrar_aba(app: &AppHandle) {
+    let g = crate::dados::dados_ler(app.clone(), "aba".into()).ok().and_then(|v| v["geral"].as_bool()).unwrap_or(true);
+    NA_GERAL.store(g, Relaxed); GERAL_NO_DISCO.store(g, Relaxed);
+}
 /// O painel esta na frente da pessoa.
 static ABERTO: AtomicBool = AtomicBool::new(false);
 /// Alguem pediu o painel e ele ainda nao foi fechado, mesmo que a pagina ainda esteja nascendo.
@@ -108,6 +116,7 @@ pub fn painel_pronto(app: AppHandle) { *PAGINA.lock().unwrap() = Pagina::Pronta;
 pub fn mandar(app: &AppHandle, evento: &str, valor: &str) { RECADOS.lock().unwrap().push((evento.into(), valor.into())); aquecer(app); }
 /// Abre o painel e diz o que mostrar nele. A caixa cresce na hora; a pagina chega em seguida.
 pub fn abrir(app: &AppHandle, evento: &str, valor: &str) {
+    if evento == "aba" { NA_GERAL.store(valor == "geral", Relaxed); } else if matches!(evento, "social" | "traduzir") { NA_GERAL.store(false, Relaxed); }
     VEZ.fetch_add(1, Relaxed);
     if !ABERTO.load(Relaxed) { QUER.store(true, Relaxed); pedir(Pedido::Abrir); }
     mandar(app, evento, valor);
@@ -115,9 +124,12 @@ pub fn abrir(app: &AppHandle, evento: &str, valor: &str) {
 pub fn alternar_painel(app: &AppHandle) { if ABERTO.load(Relaxed) { mandar(app, "ilha", "capsula") } else { abrir(app, "ilha", "painel") } }
 pub fn gravar(app: &AppHandle) { if GRAVANDO.load(Relaxed) { mandar(app, "gravar", "") } else { abrir(app, "gravar", "") } }
 
-/// A pagina avisa que abriu ("painel") ou que esta sumindo ("capsula").
+/// A pagina avisa que abriu ("painel") ou que esta sumindo ("capsula"), e em que aba esta.
 #[tauri::command(async)]
-pub fn ilha_modo(app: AppHandle, modo: String) {
+pub fn ilha_modo(app: AppHandle, modo: String, aba: String) {
+    let g = aba == "geral";
+    NA_GERAL.store(g, Relaxed);
+    if modo != "painel" && GERAL_NO_DISCO.swap(g, Relaxed) != g { if let Err(e) = crate::dados::dados_salvar(app.clone(), "aba".into(), serde_json::json!({ "geral": g })) { eprintln!("aba: {e}"); } }
     let Some(j) = janela(&app, "painel") else { return };
     if modo == "painel" {
         VEZ.fetch_add(1, Relaxed);
@@ -197,7 +209,7 @@ pub fn notificar(app: AppHandle, titulo: String, texto: String) -> Result<(), St
 pub fn memoria(j: &WebviewWindow, pouca: bool) {
     let _ = j.with_webview(move |w| unsafe {
         use webview2_com::Microsoft::Web::WebView2::Win32::*;
-        use windows_core::Interface;
+        use windows_core_webview::Interface;
         let Ok(c) = w.controller().CoreWebView2() else { return };
         if let Ok(c) = c.cast::<ICoreWebView2_19>() {
             let _ = c.SetMemoryUsageTargetLevel(if pouca { COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW } else { COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL });

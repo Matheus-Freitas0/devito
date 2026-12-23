@@ -12,6 +12,8 @@ function aviso(t) {
   clearTimeout(tAviso);
   tAviso = setTimeout(() => a.classList.remove("on"), Math.max(5000, String(t).length * 60));
 }
+/* Um aviso da ilha que chegou com o painel aberto por cima dela. */
+listen("avisar", (e) => aviso(e.payload));
 const tenta = async (f) => {
   try {
     return await f();
@@ -116,9 +118,12 @@ const ABAS = Object.fromEntries(
     "temas",
     "gravar",
     "hoje",
+    "conta",
+    "copias",
     "tradutor",
     "social",
     "correio",
+    "avisos",
     "menu",
     "mais",
   ].map((id) => [id, null]),

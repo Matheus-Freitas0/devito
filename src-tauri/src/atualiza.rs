@@ -1,7 +1,7 @@
 //! Versoes novas do Devito, publicadas no GitHub. O Devito procura sozinho e avisa; so instala quando a pessoa manda.
 //! O instalador baixado so roda se tiver a assinatura da chave do titular (construir.ps1), conferida com a chave publica
 //! que foi posta neste programa quando ele foi gerado. Sem essa chave, como numa copia de desenvolvimento, nada e procurado.
-use crate::{dados, janelas};
+use crate::{avisos::{self, Aviso}, dados, janelas};
 use serde::Serialize;
 use std::{sync::{atomic::{AtomicBool, Ordering::Relaxed}, Mutex}, thread, time::Duration};
 use tauri::{AppHandle, Emitter};
@@ -44,7 +44,7 @@ pub fn vigiar(app: AppHandle) {
             if let Ok(Some(v)) = tauri::async_runtime::block_on(procurar(&app)) {
                 let avisada = dados::dados_ler(app.clone(), "versao-avisada".into()).unwrap_or_default();
                 if avisada.as_str() != Some(&v) {
-                    let _ = janelas::notificar(app.clone(), format!("Devito {v} disponível"), "Para atualizar, abra o Devito e vá em Mais.".into());
+                    avisos::avisar(&app, Aviso::versao(&v));
                     if let Err(e) = dados::dados_salvar(app.clone(), "versao-avisada".into(), v.into()) { eprintln!("atualização: {e}"); }
                 }
             }

@@ -95,6 +95,7 @@ pub fn gravacao_parte(app: AppHandle, request: tauri::ipc::Request<'_>) -> Resul
 pub fn gravacao_fim(app: AppHandle, nome: String, abrir: bool) -> Result<String, String> {
     let a = arquivo(&app, &nome)?;
     if abrir { let _ = Command::new("explorer").arg("/select,").arg(&a).spawn(); }
+    crate::avisos::avisar(&app, crate::avisos::Aviso::gravacao(&a.file_name().unwrap_or_default().to_string_lossy()));
     Ok(a.display().to_string())
 }
 

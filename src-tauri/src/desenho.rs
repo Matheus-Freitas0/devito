@@ -47,7 +47,8 @@ impl Letra { pub const fn meio(self) -> Self { Letra { al: Al::Meio, ..self } } 
 
 pub struct Tela {
     pub h: HWND, dc: HDC, bmp: HBITMAP, px: *mut u32, w: i32, a: i32, velho: HGDIOBJ,
-    pub rt: ID2D1DCRenderTarget, fab: ID2D1Factory, dw: IDWriteFactory, wic: IWICImagingFactory,
+    /// Onde se pinta: `tela`, ou uma imagem a parte enquanto `guardada` trabalha.
+    pub rt: ID2D1RenderTarget, tela: ID2D1DCRenderTarget, fab: ID2D1Factory, dw: IDWriteFactory, wic: IWICImagingFactory,
     traco: ID2D1StrokeStyle, letras: HashMap<(u32, i32, bool, bool), IDWriteTextFormat>, icones: HashMap<String, Vec<ID2D1Geometry>>, imagens: HashMap<String, ID2D1Bitmap>, textos: HashMap<(String, [u32; 5]), (IDWriteTextLayout, f32, f32)>, fonte: PCWSTR,
     /// O ultimo desenho pronto e onde ele esta, para a luz da borda nao refazer tudo.
     pronto: Vec<u32>, pub onde: (POINT, i32, i32),
@@ -60,11 +61,11 @@ impl Tela {
     pub fn nova(h: HWND) -> Result<Self> {
         unsafe {
             let fab: ID2D1Factory = D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, None)?;
-            let rt = fab.CreateDCRenderTarget(&D2D1_RENDER_TARGET_PROPERTIES {
+            let tela = fab.CreateDCRenderTarget(&D2D1_RENDER_TARGET_PROPERTIES {
                 r#type: D2D1_RENDER_TARGET_TYPE_SOFTWARE, dpiX: 96.0, dpiY: 96.0,
                 pixelFormat: D2D1_PIXEL_FORMAT { format: DXGI_FORMAT_B8G8R8A8_UNORM, alphaMode: D2D1_ALPHA_MODE_PREMULTIPLIED }, ..Default::default()
             })?;
-            rt.SetTextAntialiasMode(D2D1_TEXT_ANTIALIAS_MODE_GRAYSCALE);
+            tela.SetTextAntialiasMode(D2D1_TEXT_ANTIALIAS_MODE_GRAYSCALE);
             let dw: IDWriteFactory = DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED)?;
             let traco = fab.CreateStrokeStyle(&D2D1_STROKE_STYLE_PROPERTIES { startCap: D2D1_CAP_STYLE_ROUND, endCap: D2D1_CAP_STYLE_ROUND, dashCap: D2D1_CAP_STYLE_ROUND, lineJoin: D2D1_LINE_JOIN_ROUND, miterLimit: 10.0, ..Default::default() }, None)?;
             let mut f = None;
@@ -72,7 +73,7 @@ impl Tela {
             let (mut i, mut tem) = (0, false.into());
             if let Some(f) = &f { let _ = f.FindFamilyName(w!("Segoe UI Variable Text"), &mut i, &mut tem); }
             Ok(Self {
-                h, dc: CreateCompatibleDC(None), bmp: HBITMAP::default(), px: std::ptr::null_mut(), w: 0, a: 0, velho: HGDIOBJ::default(), rt, fab, dw, traco,
+                h, dc: CreateCompatibleDC(None), bmp: HBITMAP::default(), px: std::ptr::null_mut(), w: 0, a: 0, velho: HGDIOBJ::default(), rt: tela.cast()?, tela, fab, dw, traco,
                 wic: CoCreateInstance(&CLSID_WICImagingFactory, None, CLSCTX_INPROC_SERVER)?,
                 letras: HashMap::new(), icones: HashMap::new(), imagens: HashMap::new(), textos: HashMap::new(), pronto: vec![], onde: Default::default(), topo: 0.0, fonte: if tem.as_bool() { w!("Segoe UI Variable Text") } else { w!("Segoe UI") },
             })
@@ -106,7 +107,7 @@ impl Tela {
             // Cada faixa e entregue sozinha: o Direct2D copia no fim tudo o que recebeu, pintado ou nao.
             for (i, f) in if i < f { [(0, i), (f, fim)] } else { [(0, fim), (0, 0)] } {
                 if f <= i { continue; }
-                self.rt.BindDC(self.dc, &RECT { left: 0, top: i, right: w, bottom: f })?;
+                self.tela.BindDC(self.dc, &RECT { left: 0, top: i, right: w, bottom: f })?;
                 self.topo = i as f32;
                 self.rt.BeginDraw();
                 self.rt.SetTransform(&Matrix3x2::identity());
@@ -208,6 +209,65 @@ impl Tela {
             self.rt.SetTransform(&(Matrix3x2 { M11: s, M12: 0.0, M21: 0.0, M22: s, M31: x - lado / 2.0, M32: y - lado / 2.0 } * antes));
             let p = self.pincel(c)?;
             for g in &self.icones[svg] { self.rt.DrawGeometry(g, &p, 1.8, &self.traco); }
+            self.rt.SetTransform(&antes);
+        }
+        Ok(())
+    }
+    /// Um desenho grande que nao muda: pintado uma vez, entra pronto em cada quadro. `w` x `a` sao pixels reais.
+    pub fn guardada(&mut self, nome: &str, w: f32, a: f32, desenha: impl FnOnce(&mut Self) -> Result<()>) -> Result<ID2D1Bitmap> {
+        if let Some(b) = self.imagens.get(nome) { return Ok(b.clone()); }
+        unsafe {
+            let alvo = self.rt.CreateCompatibleRenderTarget(Some(&D2D_SIZE_F { width: w.ceil(), height: a.ceil() }), None, None, D2D1_COMPATIBLE_RENDER_TARGET_OPTIONS_NONE)?;
+            alvo.SetTextAntialiasMode(D2D1_TEXT_ANTIALIAS_MODE_GRAYSCALE);
+            let antes = (std::mem::replace(&mut self.rt, alvo.cast()?), std::mem::replace(&mut self.topo, 0.0));
+            alvo.BeginDraw();
+            alvo.Clear(Some(&D2D1_COLOR_F { r: 0.0, g: 0.0, b: 0.0, a: 0.0 }));
+            let r = desenha(self);
+            let f = alvo.EndDraw(None, None);
+            (self.rt, self.topo) = antes;
+            r?; f?;
+            let b = alvo.GetBitmap()?;
+            self.imagens.insert(nome.into(), b.clone());
+            Ok(b)
+        }
+    }
+    pub fn esquece(&mut self, nome: &str) { self.imagens.remove(nome); }
+    /// A imagem guardada dentro de uma caixa de cantos redondos, com o canto dela em `x`, sem mudar de tamanho.
+    pub fn caixa_com(&self, r: [f32; 4], raio: f32, b: &ID2D1Bitmap, x: f32, s: f32, alfa: f32) -> Result<()> {
+        unsafe {
+            let p = self.rt.CreateBitmapBrush(b, Some(&D2D1_BITMAP_BRUSH_PROPERTIES { interpolationMode: D2D1_BITMAP_INTERPOLATION_MODE_NEAREST_NEIGHBOR, ..Default::default() }), None)?;
+            p.SetTransform(&Matrix3x2 { M11: 1.0 / s, M12: 0.0, M21: 0.0, M22: 1.0 / s, M31: x, M32: 0.0 });
+            p.SetOpacity(alfa);
+            self.rt.FillRoundedRectangle(&D2D1_ROUNDED_RECT { rect: ret(r), radiusX: raio, radiusY: raio }, &p);
+        }
+        Ok(())
+    }
+    fn paradas(&self, cores: &[(f32, Cor)]) -> Result<ID2D1GradientStopCollection> {
+        let v: Vec<_> = cores.iter().map(|(p, c)| D2D1_GRADIENT_STOP { position: *p, color: D2D1_COLOR_F { r: c[0], g: c[1], b: c[2], a: c[3] } }).collect();
+        unsafe { self.rt.CreateGradientStopCollection(&v, D2D1_GAMMA_2_2, D2D1_EXTEND_MODE_CLAMP) }
+    }
+    /// Uma caixa com as cores mudando em linha reta de um ponto a outro.
+    pub fn degrade(&self, r: [f32; 4], raio: f32, de: (f32, f32), ate: (f32, f32), cores: &[(f32, Cor)]) -> Result<()> {
+        let q = D2D1_LINEAR_GRADIENT_BRUSH_PROPERTIES { startPoint: Vector2 { X: de.0, Y: de.1 }, endPoint: Vector2 { X: ate.0, Y: ate.1 } };
+        unsafe { self.rt.FillRoundedRectangle(&D2D1_ROUNDED_RECT { rect: ret(r), radiusX: raio, radiusY: raio }, &self.rt.CreateLinearGradientBrush(&q, None, &self.paradas(cores)?)?); }
+        Ok(())
+    }
+    /// Uma claridade oval, mais forte no meio, que so aparece dentro da caixa.
+    pub fn clarao(&self, r: [f32; 4], raio: f32, meio: (f32, f32), raios: (f32, f32), c: Cor) -> Result<()> {
+        let q = D2D1_RADIAL_GRADIENT_BRUSH_PROPERTIES { center: Vector2 { X: meio.0, Y: meio.1 }, gradientOriginOffset: Vector2 { X: 0.0, Y: 0.0 }, radiusX: raios.0, radiusY: raios.1 };
+        unsafe { self.rt.FillRoundedRectangle(&D2D1_ROUNDED_RECT { rect: ret(r), radiusX: raio, radiusY: raio }, &self.rt.CreateRadialGradientBrush(&q, None, &self.paradas(&[(0.0, c), (0.7, com(c, 0.0))])?)?); }
+        Ok(())
+    }
+    /// O mesmo icone de `icone`, mas preenchido e com um contorno por fora.
+    pub fn cheio(&mut self, svg: &str, x: f32, y: f32, lado: f32, c: Cor, fora: Cor) -> Result<()> {
+        if !self.icones.contains_key(svg) { let g = formas(&self.fab, svg)?; self.icones.insert(svg.into(), g); }
+        unsafe {
+            let mut antes = Matrix3x2::identity();
+            self.rt.GetTransform(&mut antes);
+            let s = lado / 24.0;
+            self.rt.SetTransform(&(Matrix3x2 { M11: s, M12: 0.0, M21: 0.0, M22: s, M31: x - lado / 2.0, M32: y - lado / 2.0 } * antes));
+            let (p, f) = (self.pincel(c)?, self.pincel(fora)?);
+            for g in &self.icones[svg] { self.rt.DrawGeometry(g, &f, 5.0, &self.traco); self.rt.FillGeometry(g, &p, None); }
             self.rt.SetTransform(&antes);
         }
         Ok(())

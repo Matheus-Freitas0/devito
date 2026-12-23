@@ -44,6 +44,8 @@ pub fn guardar() -> Result<Copia, String> {
         if let Some(b) = ler(f) { v.push((f, b)); }
     }
 }
+/// So um formato.
+pub fn um(f: u32) -> Option<Vec<u8>> { let _a = Aberta::nova().ok()?; ler(f) }
 fn ler(f: u32) -> Option<Vec<u8>> {
     unsafe {
         let h = HGLOBAL(GetClipboardData(f).ok()?.0);

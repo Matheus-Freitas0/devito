@@ -17,7 +17,7 @@ impl Rede {
     async fn json(&self, url: &str, q: &[(&str, &str)]) -> Result<Value, String> {
         self.pedir(url, q).await?.json().await.map_err(|_| "O serviço mandou uma resposta que não entendi.".into())
     }
-    async fn guardado(&self, url: &str, q: &[(&str, &str)], minutos: u64) -> Result<Value, String> {
+    pub async fn guardado(&self, url: &str, q: &[(&str, &str)], minutos: u64) -> Result<Value, String> {
         let k = format!("{url}{q:?}");
         if let Some((t, v)) = self.1.lock().unwrap().get(&k) { if t.elapsed() < Duration::from_secs(minutos * 60) { return Ok(v.clone()); } }
         let v = self.json(url, q).await?;

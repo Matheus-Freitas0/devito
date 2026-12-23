@@ -1,9 +1,8 @@
 //! Avisos dos lembretes e desligamento programado.
-use crate::dados;
+use crate::{avisos::{self, Aviso}, dados};
 use serde_json::{json, Value};
 use std::{os::windows::process::CommandExt, process::Command, thread, time::{Duration, SystemTime, UNIX_EPOCH}};
 use tauri::AppHandle;
-use tauri_plugin_notification::NotificationExt;
 
 pub fn vigiar(app: AppHandle) {
     thread::spawn(move || loop {
@@ -24,7 +23,7 @@ fn avisar(app: &AppHandle) -> Result<(), String> {
     for i in l {
         let vencido = i["quando"].as_i64().is_some_and(|q| q <= agora);
         if vencido && i["feito"] != json!(true) && !novos.contains(&chave(i)) {
-            app.notification().builder().title("Lembrete").body(i["texto"].as_str().unwrap_or("")).show().map_err(|e| e.to_string())?;
+            avisos::avisar(app, Aviso::lembrete(i["texto"].as_str().unwrap_or("")));
             novos.push(chave(i));
         }
     }

@@ -1,6 +1,6 @@
 /* Aba Menu do mouse: a roda de verdade, para arrastar, tirar e colocar. */
 ABAS.menu = [
-  "Menu do mouse",
+  "Mouse",
   async (tela) => {
     const a = await tenta(() => invoke("menu_acoes"));
     if (!a) return;

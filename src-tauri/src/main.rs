@@ -19,6 +19,9 @@ mod rotina;
 mod sistema;
 mod jogo;
 mod social;
+mod avisos;
+mod copias;
+mod conta;
 
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::TrayIconBuilder;
@@ -51,14 +54,19 @@ fn main() {
             rotina::desligar, social::social_mostrar, social::social_esconder, social::social_em_foco, social::social_marcadas,
             correio::email, correio::email_descobrir, correio::email_entrar, correio::email_sair, correio::email_abrir, correio::email_lido, correio::email_imagem, correio::email_anexos, correio::email_anexo_mostrar, envio::email_enviar, envio::email_anexar, envio::email_soltar, menu::menu_acoes, menu::menu_icones, menu::menu_escolher,
             atualiza::versao, atualiza::atualizar,
+            avisos::avisos_ligados, avisos::avisos_ligar, avisos::aviso_exemplo, conta::conta_fazer,
+            copias::copias_lista, copias::copia_usar, copias::copiar, copias::copia_fixar, copias::copia_apagar, copias::copias_limpar, copias::copias_ligar,
             extras::jogo_ligado, extras::jogo, extras::inicio_ligado, extras::inicio,
         ])
         .setup(|app| {
             let h = app.handle();
             if std::env::args().any(|a| a == SAIR) { h.exit(0); return Ok(()); }
+            janelas::lembrar_aba(h);
             ilha::iniciar(h.clone());
             pc::Monitor::vigiar(h.clone());
             extras::migrar_inicio(h);
+            avisos::vigiar(h.clone());
+            copias::vigiar(h.clone());
             rotina::vigiar(h.clone());
             atualiza::vigiar(h.clone());
             let g = h.global_shortcut();
@@ -69,6 +77,8 @@ fn main() {
                 ("Ctrl+Shift+W", g.on_shortcut("Ctrl+Shift+W", |a, _, e| if e.state == ShortcutState::Pressed { social::pedir(a, "whatsapp") })),
                 ("Alt+Shift+R", g.on_shortcut("Alt+Shift+R", |a, _, e| if e.state == ShortcutState::Pressed { janelas::gravar(a) })),
                 ("Alt+Shift+H", g.on_shortcut("Alt+Shift+H", |a, _, e| if e.state == ShortcutState::Pressed { janelas::alternar_barra(a) })),
+                ("Alt+Shift+V", g.on_shortcut("Alt+Shift+V", |a, _, e| if e.state == ShortcutState::Pressed { janelas::abrir(a, "aba", "copias") })),
+                ("Alt+Shift+C", g.on_shortcut("Alt+Shift+C", |a, _, e| if e.state == ShortcutState::Pressed { janelas::abrir(a, "aba", "conta") })),
                 ("Alt+T", g.on_shortcut("Alt+T", |a, _, e| if e.state == ShortcutState::Pressed { extras::traduzir_selecao(a.clone()) })),
             ] {
                 if let Err(e) = r { eprintln!("atalho {nome} indisponível: {e}"); }

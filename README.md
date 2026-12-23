@@ -25,6 +25,9 @@ A versão 0.1.0 ainda não tem isso: quem a usa precisa baixar a próxima uma ve
 ## O que ele faz
 
 - **Ilha:** passe o mouse para ver os atalhos, clique para abrir o painel.
+- **Avisos na ilha:** internet, bateria e carregador, fones e Bluetooth, volume, Caps Lock, lembretes, gravação salva e versão nova. Cada um pode ser desligado, e a ilha não mostra nada em tela cheia. Em notebook, a carga da bateria fica sempre na ilha.
+- **Copiados:** os últimos 50 textos copiados, com busca e itens fixados.
+- **Conta:** escreva `15% de 230` ou `100 usd em reais`.
 - **Alt+Q:** menu em volta do mouse, com opções diferentes para pasta, navegador, área de trabalho e outros programas.
 - **Mensagens:** WhatsApp e Instagram dentro do painel.
 - **E-mail:** ler, responder e enviar, com anexos.
@@ -49,14 +52,18 @@ A versão 0.1.0 ainda não tem isso: quem a usa precisa baixar a próxima uma ve
 | Alt+Q | menu do mouse |
 | Alt+T | traduz o texto selecionado |
 | Ctrl+Shift+W | WhatsApp |
+| Alt+Shift+V | últimos textos copiados |
+| Alt+Shift+C | conta e troca de moeda |
 | Alt+Shift+R | grava a tela |
 | Alt+Shift+H | esconde e mostra a ilha |
 
 ## Seus dados
 
 Ficam no seu computador, em `%APPDATA%`. A senha do e-mail vai para o Gerenciador de
-Credenciais do Windows. O Devito não tem servidor próprio. Clima, cotações, notícias e
-tradução consultam serviços públicos: Open-Meteo, AwesomeAPI, Google Notícias, MyMemory e Wikcionário.
+Credenciais do Windows. Os textos copiados ficam só na memória e somem quando o Devito fecha;
+vão para o disco apenas os que você fixa. O que um gerenciador de senhas marca como secreto não entra.
+
+O Devito não tem servidor próprio. Clima, cotações, notícias e tradução consultam serviços públicos: Open-Meteo, AwesomeAPI, Google Notícias, MyMemory e Wikcionário.
 Para saber se há versão nova, o Devito consulta o GitHub duas vezes por dia.
 
 ## Para o titular: gerar o programa

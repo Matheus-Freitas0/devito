@@ -64,7 +64,7 @@ pub fn volume(passo: i32) -> Result<u32, String> {
         let e: IMMDeviceEnumerator = CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL)?;
         let v: IAudioEndpointVolume = e.GetDefaultAudioEndpoint(eRender, eMultimedia)?.Activate(CLSCTX_ALL, None)?;
         let mut n = v.GetMasterVolumeLevelScalar()?;
-        if passo != 0 { n = (n + passo as f32 / 100.0).clamp(0.0, 1.0); v.SetMasterVolumeLevelScalar(n, std::ptr::null())?; }
+        if passo != 0 { n = (n + passo as f32 / 100.0).clamp(0.0, 1.0); v.SetMasterVolumeLevelScalar(n, &crate::avisos::DEVITO)?; }
         windows::core::Result::Ok((n * 100.0).round() as u32)
     };
     f().map_err(|_| "Não achei a saída de som.".into())
