@@ -19,6 +19,16 @@ Funciona no Windows 11, e a instalação não pede administrador.
 O Windows pode mostrar um aviso azul, porque o programa ainda não tem assinatura digital.
 Clique em **Mais informações** e depois em **Executar assim mesmo**.
 
+Para conferir se o arquivo é o original, abra o PowerShell e rode o comando abaixo, trocando o caminho se você
+baixou em outra pasta:
+
+```powershell
+(Get-FileHash "$env:USERPROFILE\Downloads\Devito-instalador.exe" -Algorithm SHA256).Hash.ToLower()
+```
+
+O resultado tem que ser igual ao SHA-256 que está no fim das notas da versão, na mesma página do download.
+Se for diferente, não abra o arquivo e baixe de novo.
+
 Depois de instalado, o Devito avisa quando sai uma versão nova. Para atualizar, vá na aba **Mais**.
 A versão 0.1.0 ainda não tem isso: quem a usa precisa baixar a próxima uma vez por aqui.
 
